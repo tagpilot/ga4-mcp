@@ -1,12 +1,16 @@
 {
   "name": "@tagpilot/gtm-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.tagpilot/gtm-mcp",
   "description": "Free, read-only Google Tag Manager MCP server by Tag Pilot. Zero Google Cloud setup: approve in your browser, then read containers, tags, triggers and variables, diff a workspace against the live version and audit a container from Claude, Cursor and other MCP clients.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
     "gtm-mcp": "dist/index.js"
+  },
+  "exports": {
+    "./connect": "./dist/connect.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",

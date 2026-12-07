@@ -172,6 +172,45 @@ Nothing is required. All variables are optional:
 
 Commands: `npx -y @tagpilot/gtm-mcp [serve|login|logout|status|--help|--version]`.
 
+**Two Google accounts:** add the server twice, each with its own `GTM_MCP_CONFIG_DIR`, and connect
+each one with the Google account it should read:
+
+```bash
+claude mcp add gtm-client -e GTM_MCP_CONFIG_DIR=$HOME/.config/tagpilot/gtm-mcp-client -- npx -y @tagpilot/gtm-mcp
+```
+
+## Use it in your own MCP server
+
+`@tagpilot/gtm-mcp/connect` exports the same sign-in and tools as a library (ESM, Node.js 18+), for
+an MCP server that reads Tag Manager too, such as one that also composes GTM import files. It uses
+the same credential directory and environment variables as the server above, so a computer
+connected once is connected for both.
+
+```js
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { CONNECTION_INSTRUCTIONS, createConnection, registerConnectTools, registerGtmTools } from '@tagpilot/gtm-mcp/connect';
+
+const server = new McpServer({ name: 'my-gtm', version: '1.0.0' }, { instructions: `…\n${CONNECTION_INSTRUCTIONS}` });
+const connection = createConnection({ clientName: () => server.server.getClientVersion()?.name });
+
+// Your own tools: `await connection.getAccessToken()` is a tagmanager.readonly Google access token.
+// Before the computer is connected it throws AuthPendingError, whose message is the link and code
+// to show the user; on a 401 from Google call connection.invalidateAccessToken() and retry once.
+
+registerGtmTools(server, connection, { exclude: ['list_accounts'] }); // any of GTM_TOOL_NAMES
+registerConnectTools(server, connection); // connect + connection_status
+```
+
+| Export | |
+|---|---|
+| `createConnection({ env?, clientName?, logName?, logEvents?, retryHint? })` | The token source (`getAccessToken()`, `invalidateAccessToken()`) and connection state used by `connect`/`connection_status`. Logs connect progress to stderr unless `logEvents: false`. |
+| `registerGtmTools(server, tokens, { exclude?, api?, now? })` | Registers this package's data tools; returns the names registered. `api.apiUrl` overrides the Tag Manager API base URL. |
+| `registerConnectTools(server, connection)` | The `connect` and `connection_status` tools. |
+| `CONNECTION_INSTRUCTIONS`, `GTM_INSTRUCTIONS` | The server-instructions text for connecting and for the data tools. |
+| `GTM_TOOL_NAMES` | The data tools, in order. |
+| `login({ env?, retryHint? })`, `logout(env?)`, `status(env?)` | What the `login`, `logout` and `status` commands do. |
+| `AuthPendingError`, `ReauthRequiredError`, `SignInFailedError`, `GoogleApiError` | Error classes. |
+
 ## Development
 
 See the [repo README](../../README.md). `GTM_MCP_TAGMANAGER_API_URL` points the Google calls at a

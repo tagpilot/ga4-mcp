@@ -59,7 +59,7 @@ describe('GTM MCP server', () => {
     assert.ok(calls.length > 0);
     for (const c of calls) {
       assert.equal(c.init.method, 'GET', c.url);
-      assert.equal((c.init.headers as Record<string, string>)['user-agent'], 'tagpilot-gtm-mcp/0.1.0');
+      assert.equal((c.init.headers as Record<string, string>)['user-agent'], 'tagpilot-gtm-mcp/0.2.0');
     }
   });
 

@@ -27,7 +27,8 @@ scripts/                     build (esbuild), .mcpb build and smoke test
 ```
 
 The published packages bundle the core into `dist/index.js` with esbuild; the MCP SDK and zod
-stay npm dependencies. The `.mcpb` extensions are one fully bundled file each.
+stay npm dependencies. Library entry points in a package's `exports` (`@tagpilot/gtm-mcp/connect`
+→ `dist/connect.js`) are built the same way. The `.mcpb` extensions are one fully bundled file each.
 
 ## Development
 
